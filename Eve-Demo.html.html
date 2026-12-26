@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Eve – Portfolio Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #7C5CBF;
+      --primary-light: #CBB6D9;
+      --bg: #F8F5FB;
+      --card: #FFFFFF;
+      --text: #2E293A;
+      --muted: #6E6680;
+      --mint: #A8D5B9;
+      --mint-dark: #2E6F4E;
+      --coral: #F4B09A;
+      --coral-dark: #9B3D24;
+      --yellow: #F7E093;
+      --yellow-dark: #7A5C00;
+      --border: #EDE6F5;
+      --shadow: 0 4px 16px rgba(124, 92, 191, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Heebo', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #8B6CC9 0%, #CBB6D9 100%);
+      color: #fff;
+      padding: 20px 18px 18px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 6px 20px rgba(124, 92, 191, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 24px; font-weight: 700; letter-spacing: 0.4px; }
+    .demo-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      background: rgba(255,255,255,0.28);
+      padding: 2px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+    .brand p { font-size: 13px; opacity: 0.92; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.22);
+      border: none;
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px auto 0;
+      max-width: 640px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(4px);
+      padding: 8px 10px;
+      border-radius: 14px;
+      text-align: center;
+    }
+    .stat-num { font-size: 19px; font-weight: 700; line-height: 1.1; }
+    .stat-lbl { font-size: 11px; opacity: 0.92; }
+
+    .container { padding: 14px 14px 0; max-width: 640px; margin: 0 auto; }
+
+    .demo-banner {
+      background: #EFEAF6;
+      color: #5A4587;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .search-wrap { margin-bottom: 10px; }
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .group-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 14px 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 15.5px; font-weight: 600; color: var(--text); }
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .b-urgent { background: var(--coral); color: var(--coral-dark); }
+    .b-soon { background: var(--yellow); color: var(--yellow-dark); }
+    .b-ok { background: var(--mint); color: var(--mint-dark); }
+    .b-neutral { background: #EFEAF6; color: var(--muted); }
+
+    .item-actions { display: flex; gap: 6px; align-items: center; }
+    .act-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-buy { background: var(--mint); color: var(--mint-dark); }
+    .btn-need { background: var(--coral); color: var(--coral-dark); }
+    .btn-del { background: #F5EFFA; color: #9E8CB5; padding: 7px 9px; }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .insight-kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .insight-kpi .val { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .insight-kpi .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .insight-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .insight-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .bar-head span:last-child { color: var(--muted); font-weight: 500; }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #F2ECF8;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    .top-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #EFEAF6;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .empty .emoji { font-size: 36px; margin-bottom: 8px; display: block; }
+
+    .fab {
+      position: fixed;
+      bottom: 76px;
+      left: 20px;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #7C5CBF, #A684E0);
+      color: #fff;
+      font-size: 28px;
+      border: none;
+      box-shadow: 0 6px 20px rgba(124, 92, 191, 0.35);
+      cursor: pointer;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 25;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.04);
+    }
+    .nav-btn {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(46, 41, 58, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px 18px 26px;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    .modal h2 { font-size: 18px; color: var(--primary); margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #FAF8FD;
+      color: var(--text);
+      outline: none;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-save {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      background: #F2ECF8;
+      color: var(--muted);
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2E293A;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: none;
+      z-index: 80;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-row">
+          <h1>Eve</h1>
+          <span class="demo-pill">Demo</span>
+        </div>
+        <p>סוכנת הקניות הביתית החכמה</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" title="העתקה לוואטסאפ" onclick="copyWhatsApp()">📋</button>
+        <button class="icon-btn" title="איפוס נתוני דמו" onclick="resetDemo()">↺</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-num" id="statBuy">0</div><div class="stat-lbl">לקנות עכשיו</div></div>
+      <div class="stat-box"><div class="stat-num" id="statAll">0</div><div class="stat-lbl">במלאי</div></div>
+      <div class="stat-box"><div class="stat-num" id="statLogs">0</div><div class="stat-lbl">קניות שתועדו</div></div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="demo-banner">גרסת הדגמה אינטראקטיבית לתיק עבודות — השינויים נשמרים מקומית אצלך בדפדפן בלבד</div>
+    <div id="content"></div>
+  </div>
+
+  <button class="fab" onclick="openModal()" title="הוסף פריט">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="tab-buy" onclick="switchTab('buy')">
+      <span class="ico">🛒</span><span>לקנות עכשיו</span>
+    </button>
+    <button class="nav-btn" id="tab-all" onclick="switchTab('all')">
+      <span class="ico">🧺</span><span>במלאי</span>
+    </button>
+    <button class="nav-btn" id="tab-habits" onclick="switchTab('habits')">
+      <span class="ico">📊</span><span>הרגלי צריכה</span>
+    </button>
+    <button class="nav-btn" id="tab-log" onclick="switchTab('log')">
+      <span class="ico">🕒</span><span>היסטוריה</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">הוספת פריט חדש</h2>
+      <div class="field">
+        <label>שם הפריט</label>
+        <input id="fName" type="text" placeholder="למשל: חלב, גבינה צהובה...">
+      </div>
+      <div class="field">
+        <label>קטגוריה</label>
+        <select id="fCategory"></select>
+      </div>
+      <div class="field">
+        <label>סטטוס</label>
+        <select id="fStatus">
+          <option value="חסר עכשיו">חסר עכשיו</option>
+          <option value="במלאי">במלאי</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>כמות / הערה (אופציונלי)</label>
+        <input id="fNote" type="text" placeholder="למשל: 2 קרטונים, 5%">
+      </div>
+      <div class="field">
+        <label>תדירות קנייה בימים (אופציונלי)</label>
+        <input id="fFreq" type="number" min="1" placeholder="למשל: 7">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" onclick="saveNewItem()">שמירה ב-Eve</button>
+        <button class="btn-cancel" onclick="closeModal()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'eve_portfolio_demo_v1';
+    const CHART_COLORS = ['#7C5CBF', '#CBB6D9', '#A8D5B9', '#F4B09A', '#F7E093', '#58788E', '#B8AED4'];
+    const CATEGORIES = ['מוצרי חלב וביצים', 'ירקות ופירות', 'מזווה ויבשים', 'בשר ודגים', 'ניקיון ופארם', 'לחם ומאפים', 'אחר'];
+
+    function fmtOffsetDate(daysAgo) {
+      const d = new Date(Date.now() - daysAgo * 86400000);
+      return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+    }
+
+    function createSeedState() {
+      return {
+        categories: CATEGORIES,
+        nextId: 100,
+        items: [
+          { rowIndex: 1, name: 'חלב 3%', category: 'מוצרי חלב וביצים', status: 'חסר עכשיו', note: '2 קרטונים', manualFreq: 5, avgFreq: 5, buyCount: 6, urgency: 'לקנות עכשיו', nextDate: '' },
+          { rowIndex: 2, name: 'ביצים L', category: 'מוצרי חלב וביצים', status: 'במלאי', note: 'תבנית 12', manualFreq: 10, avgFreq: 10, buyCount: 4, urgency: 'עומד להיגמר', nextDate: fmtOffsetDate(-2) },
+          { rowIndex: 3, name: 'קוטג׳ 5%', category: 'מוצרי חלב וביצים', status: 'במלאי', note: '2 גביעים', manualFreq: 7, avgFreq: 7, buyCount: 4, urgency: 'במלאי', nextDate: fmtOffsetDate(-5) },
+          { rowIndex: 4, name: 'עגבניות שרי', category: 'ירקות ופירות', status: 'חסר עכשיו', note: 'מארז גדול', manualFreq: 6, avgFreq: 6, buyCount: 3, urgency: 'לקנות עכשיו', nextDate: '' },
+          { rowIndex: 5, name: 'מלפפונים', category: 'ירקות ופירות', status: 'במלאי', note: '1 ק״ג', manualFreq: 7, avgFreq: 7, buyCount: 3, urgency: 'במלאי', nextDate: fmtOffsetDate(-4) },
+          { rowIndex: 6, name: 'אבוקדו', category: 'ירקות ופירות', status: 'במלאי', note: '3 יחידות', manualFreq: 8, avgFreq: 8, buyCount: 2, urgency: 'במלאי', nextDate: fmtOffsetDate(-6) },
+          { rowIndex: 7, name: 'שמן זית', category: 'מזווה ויבשים', status: 'חסר עכשיו', note: 'בקבוק 750 מ״ל', manualFreq: 30, avgFreq: 30, buyCount: 2, urgency: 'לקנות עכשיו', nextDate: '' },
+          { rowIndex: 8, name: 'שוקולד מריר', category: 'מזווה ויבשים', status: 'במלאי', note: '70% קקאו', manualFreq: 14, avgFreq: 12, buyCount: 3, urgency: 'במלאי', nextDate: fmtOffsetDate(-9) },
+          { rowIndex: 9, name: 'לחם כוסמין', category: 'לחם ומאפים', status: 'חסר עכשיו', note: 'פרוס', manualFreq: 5, avgFreq: 5, buyCount: 5, urgency: 'לקנות עכשיו', nextDate: '' },
+          { rowIndex: 10, name: 'חזה עוף', category: 'בשר ודגים', status: 'במלאי', note: '1.5 ק״ג', manualFreq: 10, avgFreq: 10, buyCount: 3, urgency: 'מומלץ לקנות!', nextDate: fmtOffsetDate(-1) },
+          { rowIndex: 11, name: 'נוזל כלים', category: 'ניקיון ופארם', status: 'במלאי', note: 'ניחוח לימון', manualFreq: 28, avgFreq: 28, buyCount: 2, urgency: 'במלאי', nextDate: fmtOffsetDate(-18) },
+          { rowIndex: 12, name: 'נייר סופג', category: 'ניקיון ופארם', status: 'במלאי', note: 'מארז 6', manualFreq: 21, avgFreq: 21, buyCount: 2, urgency: 'במלאי', nextDate: fmtOffsetDate(-12) }
+        ],
+        logs: [
+          { name: 'חלב 3%', category: 'מוצרי חלב וביצים', note: '2 קרטונים', date: fmtOffsetDate(2) },
+          { name: 'לחם כוסמין', category: 'לחם ומאפים', note: 'פרוס', date: fmtOffsetDate(3) },
+          { name: 'קוטג׳ 5%', category: 'מוצרי חלב וביצים', note: '2 גביעים', date: fmtOffsetDate(4) },
+          { name: 'עגבניות שרי', category: 'ירקות ופירות', note: 'מארז גדול', date: fmtOffsetDate(5) },
+          { name: 'ביצים L', category: 'מוצרי חלב וביצים', note: 'תבנית 12', date: fmtOffsetDate(6) },
+          { name: 'מלפפונים', category: 'ירקות ופירות', note: '1 ק״ג', date: fmtOffsetDate(6) },
+          { name: 'חזה עוף', category: 'בשר ודגים', note: '1.5 ק״ג', date: fmtOffsetDate(7) },
+          { name: 'חלב 3%', category: 'מוצרי חלב וביצים', note: '2 קרטונים', date: fmtOffsetDate(8) },
+          { name: 'שוקולד מריר', category: 'מזווה ויבשים', note: '70% קקאו', date: fmtOffsetDate(9) },
+          { name: 'לחם כוסמין', category: 'לחם ומאפים', note: 'פרוס', date: fmtOffsetDate(10) },
+          { name: 'אבוקדו', category: 'ירקות ופירות', note: '3 יחידות', date: fmtOffsetDate(11) },
+          { name: 'נוזל כלים', category: 'ניקיון ופארם', note: 'ניחוח לימון', date: fmtOffsetDate(12) },
+          { name: 'חלב 3%', category: 'מוצרי חלב וביצים', note: '2 קרטונים', date: fmtOffsetDate(13) },
+          { name: 'קוטג׳ 5%', category: 'מוצרי חלב וביצים', note: '2 גביעים', date: fmtOffsetDate(14) },
+          { name: 'נייר סופג', category: 'ניקיון ופארם', note: 'מארז 6', date: fmtOffsetDate(15) },
+          { name: 'ביצים L', category: 'מוצרי חלב וביצים', note: 'תבנית 12', date: fmtOffsetDate(16) },
+          { name: 'חזה עוף', category: 'בשר ודגים', note: '1.5 ק״ג', date: fmtOffsetDate(17) },
+          { name: 'לחם כוסמין', category: 'לחם ומאפים', note: 'פרוס', date: fmtOffsetDate(18) },
+          { name: 'עגבניות שרי', category: 'ירקות ופירות', note: 'מארז גדול', date: fmtOffsetDate(19) },
+          { name: 'חלב 3%', category: 'מוצרי חלב וביצים', note: '2 קרטונים', date: fmtOffsetDate(20) },
+          { name: 'שמן זית', category: 'מזווה ויבשים', note: 'בקבוק 750 מ״ל', date: fmtOffsetDate(22) },
+          { name: 'מלפפונים', category: 'ירקות ופירות', note: '1 ק״ג', date: fmtOffsetDate(24) },
+          { name: 'שוקולד מריר', category: 'מזווה ויבשים', note: '70% קקאו', date: fmtOffsetDate(26) },
+          { name: 'חלב 3%', category: 'מוצרי חלב וביצים', note: '2 קרטונים', date: fmtOffsetDate(35) }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createSeedState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let currentTab = 'buy';
+    let selectedCat = 'הכל';
+    let searchTerm = '';
+    let editingRowIndex = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2300);
+    }
+
+    function resetDemo() {
+      if (!confirm('לאפס את נתוני הדמו למצב ההתחלתי?')) return;
+      state = createSeedState();
+      saveState();
+      render();
+      showToast('נתוני הדמו אופסו');
+    }
+
+    function isUrgentItem(item) {
+      return item.status === 'חסר עכשיו' ||
+        ['לקנות עכשיו', 'מומלץ לקנות!', 'עומד להיגמר'].includes(item.urgency);
+    }
+
+    function badgeInfo(item) {
+      if (item.status === 'חסר עכשיו' || item.urgency === 'לקנות עכשיו') {
+        return { text: 'לקנות עכשיו', cls: 'b-urgent' };
+      }
+      if (item.urgency === 'מומלץ לקנות!' || item.urgency === 'עומד להיגמר') {
+        return { text: item.urgency, cls: 'b-soon' };
+      }
+      return { text: item.status === 'במלאי' ? 'במלאי' : (item.urgency || 'חדש'), cls: item.status === 'במלאי' ? 'b-ok' : 'b-neutral' };
+    }
+
+    function parseILDate(str) {
+      if (!str) return null;
+      const parts = String(str).split('/');
+      if (parts.length !== 3) return null;
+      return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+    }
+
+    function populateCategorySelect() {
+      document.getElementById('fCategory').innerHTML =
+        state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function updateStats() {
+      document.getElementById('statBuy').textContent = state.items.filter(isUrgentItem).length;
+      document.getElementById('statAll').textContent = state.items.filter(i => !isUrgentItem(i)).length;
+      document.getElementById('statLogs').textContent = state.logs.length;
+    }
+
+    function renderHabits() {
+      const root = document.getElementById('content');
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000);
+      const recentLogs = state.logs.filter(l => {
+        const d = parseILDate(l.date);
+        return d && d >= thirtyDaysAgo;
+      }).length;
+      const trackedItems = state.items.filter(i => Number(i.buyCount || 0) > 0);
+
+      const catCounts = {};
+      state.logs.forEach(l => {
+        const cat = l.category || 'אחר';
+        catCounts[cat] = (catCounts[cat] || 0) + 1;
+      });
+      const catEntries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+      const totalCatLogs = catEntries.reduce((s, e) => s + e[1], 0);
+
+      const topItems = [...trackedItems]
+        .sort((a, b) => Number(b.buyCount) - Number(a.buyCount))
+        .slice(0, 5);
+
+      const upcoming = state.items
+        .filter(i => i.nextDate && i.status === 'במלאי')
+        .sort((a, b) => (parseILDate(a.nextDate) || new Date(9999,0,1)) - (parseILDate(b.nextDate) || new Date(9999,0,1)))
+        .slice(0, 5);
+
+      let html = `
+        <div class="group-title"><span>התמונה הכללית</span></div>
+        <div class="insight-grid">
+          <div class="insight-kpi"><div class="val">${state.logs.length}</div><div class="lbl">קניות בהיסטוריה</div></div>
+          <div class="insight-kpi"><div class="val">${recentLogs}</div><div class="lbl">ב-30 יום אחרונים</div></div>
+          <div class="insight-kpi"><div class="val">${trackedItems.length}</div><div class="lbl">מוצרים במעקב</div></div>
+        </div>
+      `;
+
+      if (catEntries.length) {
+        html += `<div class="insight-card"><h3><span>התפלגות קניות לפי קטגוריה</span><span style="font-size:12px;color:var(--muted);font-weight:500;">${totalCatLogs} פריטים</span></h3>`;
+        catEntries.forEach(([cat, count], idx) => {
+          const pct = Math.round((count / totalCatLogs) * 100);
+          const color = CHART_COLORS[idx % CHART_COLORS.length];
+          html += `
+            <div class="bar-row">
+              <div class="bar-head"><span>${escapeHtml(cat)}</span><span>${count} (${pct}%)</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+
+      if (topItems.length) {
+        html += `<div class="insight-card"><h3><span>המוצרים הכי נקנים בבית</span><span style="font-size:12px;color:var(--muted);font-weight:500;">Top ${topItems.length}</span></h3>`;
+        topItems.forEach((item, idx) => {
+          html += `
+            <div class="top-item">
+              <div style="display:flex;align-items:center;min-width:0;">
+                <span class="rank">${idx + 1}</span>
+                <div>
+                  <div style="font-size:14px;font-weight:600;">${escapeHtml(item.name)}</div>
+                  <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(item.category)}${item.avgFreq ? ` • כל ~${item.avgFreq} ימים` : ''}</div>
+                </div>
+              </div>
+              <span class="badge b-neutral">${item.buyCount} קניות</span>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+
+      if (upcoming.length) {
+        html += `<div class="insight-card"><h3><span>תחזית קרובה (מה עומד להיגמר)</span></h3>`;
+        upcoming.forEach(item => {
+          html += `
+            <div class="top-item">
+              <div>
+                <div style="font-size:14px;font-weight:600;">${escapeHtml(item.name)}</div>
+                <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(item.category)}</div>
+              </div>
+              <span class="badge b-soon">${escapeHtml(item.nextDate)}</span>
+            </div>`;
+        });
+        html += `</div>`;
+      }
+
+      root.innerHTML = html;
+    }
+
+    function render() {
+      updateStats();
+      const root = document.getElementById('content');
+
+      if (currentTab === 'habits') {
+        renderHabits();
+        return;
+      }
+
+      if (currentTab === 'log') {
+        if (!state.logs.length) {
+          root.innerHTML = `<div class="empty"><span class="emoji">🕒</span>עדיין לא תועדו קניות בהיסטוריה.</div>`;
+          return;
+        }
+        root.innerHTML = `<div class="group-title"><span>קניות אחרונות</span></div>` +
+          state.logs.map(l => `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(l.name)}</div>
+                <div class="item-meta">
+                  <span class="badge b-neutral">${escapeHtml(l.category)}</span>
+                  ${l.note ? `<span>${escapeHtml(l.note)}</span>` : ''}
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.date)}</div>
+            </div>`).join('');
+        return;
+      }
+
+      let list = currentTab === 'buy'
+        ? state.items.filter(isUrgentItem)
+        : state.items.filter(i => !isUrgentItem(i));
+
+      if (searchTerm) {
+        const q = searchTerm.toLowerCase();
+        list = list.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+      }
+
+      let html = '';
+      if (currentTab === 'all') {
+        html += `<div class="search-wrap"><input class="search-input" placeholder="חיפוש פריט או קטגוריה..." value="${escapeHtml(searchTerm)}" oninput="searchTerm=this.value;render();"></div>`;
+        const cats = ['הכל', ...state.categories];
+        html += `<div class="chips">${cats.map(c => `<button class="chip ${selectedCat===c?'active':''}" onclick="selectedCat='${c}';render();">${c}</button>`).join('')}</div>`;
+        if (selectedCat !== 'הכל') list = list.filter(i => i.category === selectedCat);
+      }
+
+      if (!list.length) {
+        root.innerHTML = html + `<div class="empty"><span class="emoji">${currentTab==='buy'?'✨':'🧺'}</span>${currentTab==='buy'?'אין כרגע פריטים שצריך לקנות!':'אין כרגע פריטים במלאי.'}</div>`;
+        return;
+      }
+
+      const groups = {};
+      list.forEach(item => {
+        if (!groups[item.category]) groups[item.category] = [];
+        groups[item.category].push(item);
+      });
+
+      Object.keys(groups).forEach(cat => {
+        html += `<div class="group-title"><span>${escapeHtml(cat)}</span><span>${groups[cat].length}</span></div>`;
+        groups[cat].forEach(item => {
+          const b = badgeInfo(item);
+          const safeName = escapeAttr(item.name);
+          html += `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-meta">
+                  <span class="badge ${b.cls}">${escapeHtml(b.text)}</span>
+                  ${item.note ? `<span>• ${escapeHtml(item.note)}</span>` : ''}
+                  ${item.nextDate ? `<span>• מומלץ: ${escapeHtml(item.nextDate)}</span>` : ''}
+                </div>
+              </div>
+              <div class="item-actions">
+                ${isUrgentItem(item)
+                  ? `<button class="act-btn btn-buy" onclick="doBuy(${item.rowIndex})">נקנה ✓</button>`
+                  : `<button class="act-btn btn-need" onclick="doNeed(${item.rowIndex})">חסר</button>`
+                }
+                <button class="act-btn btn-del" onclick="openEditModal(${item.rowIndex})" title="עריכה">✏️</button>
+                <button class="act-btn btn-del" onclick="doDelete(${item.rowIndex},'${safeName}')" title="מחק">🗑</button>
+              </div>
+            </div>`;
+        });
+      });
+
+      root.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function escapeAttr(s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      render();
+    }
+
+    function openModal() {
+      editingRowIndex = null;
+      document.getElementById('modalTitle').textContent = 'הוספת פריט חדש';
+      document.getElementById('fName').value = '';
+      document.getElementById('fNote').value = '';
+      document.getElementById('fFreq').value = '';
+      document.getElementById('fStatus').value = currentTab === 'buy' ? 'חסר עכשיו' : 'במלאי';
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function openEditModal(rowIndex) {
+      const item = state.items.find(i => i.rowIndex === rowIndex);
+      if (!item) return;
+      editingRowIndex = rowIndex;
+      document.getElementById('modalTitle').textContent = 'עריכת פריט';
+      document.getElementById('fName').value = item.name;
+      document.getElementById('fCategory').value = item.category;
+      document.getElementById('fStatus').value = item.status;
+      document.getElementById('fNote').value = item.note || '';
+      document.getElementById('fFreq').value = item.manualFreq || '';
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function saveNewItem() {
+      const name = document.getElementById('fName').value.trim();
+      if (!name) { showToast('נא להקליד שם פריט'); return; }
+      const status = document.getElementById('fStatus').value;
+      const freq = document.getElementById('fFreq').value;
+      if (editingRowIndex !== null) {
+        const item = state.items.find(i => i.rowIndex === editingRowIndex);
+        if (item) {
+          item.name = name;
+          item.category = document.getElementById('fCategory').value;
+          item.status = status;
+          item.note = document.getElementById('fNote').value.trim();
+          item.manualFreq = freq ? Number(freq) : '';
+          item.urgency = status === 'חסר עכשיו' ? 'לקנות עכשיו' : 'במלאי';
+        }
+        showToast('הפריט עודכן בהצלחה!');
+      } else {
+        state.items.push({
+          rowIndex: state.nextId++,
+          name,
+          category: document.getElementById('fCategory').value,
+          status,
+          note: document.getElementById('fNote').value.trim(),
+          manualFreq: freq ? Number(freq) : '',
+          avgFreq: freq ? Number(freq) : '',
+          buyCount: 0,
+          urgency: status === 'חסר עכשיו' ? 'לקנות עכשיו' : 'במלאי',
+          nextDate: ''
+        });
+        showToast('הפריט נוסף ל-Eve!');
+      }
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function doBuy(rowIndex) {
+      const item = state.items.find(i => i.rowIndex === rowIndex);
+      if (!item) return;
+      item.status = 'במלאי';
+      item.urgency = 'במלאי';
+      item.buyCount = Number(item.buyCount || 0) + 1;
+      const days = Number(item.manualFreq || item.avgFreq || 7);
+      item.nextDate = fmtOffsetDate(-days);
+      state.logs.unshift({
+        name: item.name,
+        category: item.category,
+        note: item.note,
+        date: fmtOffsetDate(0)
+      });
+      saveState();
+      render();
+      showToast('סומן כנקנה ונרשם בהיסטוריה!');
+    }
+
+    function doNeed(rowIndex) {
+      const item = state.items.find(i => i.rowIndex === rowIndex);
+      if (!item) return;
+      item.status = 'חסר עכשיו';
+      item.urgency = 'לקנות עכשיו';
+      saveState();
+      render();
+      showToast('הועבר לרשימת הקניות');
+    }
+
+    function doDelete(rowIndex, name) {
+      if (!confirm('למחוק את "' + name + '"?')) return;
+      state.items = state.items.filter(i => i.rowIndex !== rowIndex);
+      saveState();
+      render();
+      showToast('הפריט הוסר');
+    }
+
+    function copyWhatsApp() {
+      const urgent = state.items.filter(isUrgentItem);
+      if (!urgent.length) { showToast('אין פריטים ברשימת הקניות'); return; }
+      const text = '🛒 רשימת קניות – Eve (Demo):\n' + urgent.map(i => `• ${i.name}${i.note ? ' ('+i.note+')' : ''}`).join('\n');
+      navigator.clipboard.writeText(text)
+        .then(() => showToast('הרשימה הועתקה לוואטסאפ!'))
+        .catch(() => showToast('לא ניתן להעתיק אוטומטית'));
+    }
+
+    populateCategorySelect();
+    render();
+  </script>
+</body>
+</html>

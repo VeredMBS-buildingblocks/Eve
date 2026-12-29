@@ -304,4 +304,752 @@
       position: fixed;
       bottom: 76px;
       left: 20px;
-      width: 5
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #7C5CBF, #A684E0);
+      color: #fff;
+      font-size: 28px;
+      border: none;
+      box-shadow: 0 6px 20px rgba(124, 92, 191, 0.35);
+      cursor: pointer;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 25;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.04);
+    }
+    .nav-btn {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(46, 41, 58, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px 18px 26px;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    .modal h2 { font-size: 18px; color: var(--primary); margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #FAF8FD;
+      color: var(--text);
+      outline: none;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-save {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      background: #F2ECF8;
+      color: var(--muted);
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2E293A;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 80;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+    .toast-undo {
+      background: rgba(255, 255, 255, 0.18);
+      color: #F7E093;
+      border: none;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand-wrap">
+        <img src="logo.png" alt="Eve" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand">
+          <h1>Eve</h1>
+          <p>Your Market Shopping Bestie</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" title="העתקה לוואטסאפ" onclick="copyWhatsApp()">📋</button>
+        <button class="icon-btn" title="איפוס נתוני דמו" onclick="resetDemo()">↻</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-num" id="statBuy">0</div><div class="stat-lbl">לקנות עכשיו</div></div>
+      <div class="stat-box"><div class="stat-num" id="statAll">0</div><div class="stat-lbl">במלאי</div></div>
+      <div class="stat-box"><div class="stat-num" id="statLogs">0</div><div class="stat-lbl">קניות שתועדו</div></div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="demo-banner">גרסת הדגמה חיה — השינויים נשמרים מקומית אצלך בדפדפן בלבד</div>
+    <div id="content"></div>
+  </div>
+
+  <button class="fab" onclick="openModal()" title="הוסף פריט">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="tab-buy" onclick="switchTab('buy')">
+      <span class="ico">🛒</span><span>לקנות עכשיו</span>
+    </button>
+    <button class="nav-btn" id="tab-all" onclick="switchTab('all')">
+      <span class="ico">🧺</span><span>במלאי</span>
+    </button>
+    <button class="nav-btn" id="tab-habits" onclick="switchTab('habits')">
+      <span class="ico">📊</span><span>הרגלי צריכה</span>
+    </button>
+    <button class="nav-btn" id="tab-log" onclick="switchTab('log')">
+      <span class="ico">🕒</span><span>היסטוריה</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">הוספת פריט חדש</h2>
+      <div class="field">
+        <label>שם הפריט</label>
+        <input id="fName" type="text" placeholder="למשל: חלב, גבינה צהובה...">
+      </div>
+      <div class="field">
+        <label>קטגוריה</label>
+        <select id="fCategory"></select>
+      </div>
+      <div class="field">
+        <label>סטטוס</label>
+        <select id="fStatus">
+          <option value="חסר עכשיו">חסר עכשיו</option>
+          <option value="במלאי">במלאי</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>כמות / הערה (אופציונלי)</label>
+        <input id="fNote" type="text" placeholder="למשל: 2 קרטונים, 5%">
+      </div>
+      <div class="field">
+        <label>תדירות קנייה בימים (אופציונלי)</label>
+        <input id="fFreq" type="number" min="1" placeholder="למשל: 7">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-save" onclick="saveNewItem()">שמירה ב-Eve</button>
+        <button class="btn-cancel" onclick="closeModal()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'eve_demo_state_v3';
+    const CATEGORIES = [
+      'מוצרי חלב וביצים',
+      'ירקות ופירות',
+      'מזווה ויבשים',
+      'בשר ודגים',
+      'ניקיון ופארם',
+      'לחם ומאפים',
+      'אחר'
+    ];
+    const CHART_COLORS = ['#7C5CBF', '#CBB6D9', '#A8D5B9', '#F4B09A', '#F7E093', '#58788E', '#B8AED4'];
+
+    function formatDate(d) {
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function daysFromToday(offset) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return formatDate(d);
+    }
+
+    function createSeedState() {
+      return {
+        nextItemId: 10,
+        nextLogId: 9,
+        categories: CATEGORIES,
+        items: [
+          { rowIndex: 1, name: 'חלב 3%', category: 'מוצרי חלב וביצים', status: 'חסר עכשיו', note: '2 קרטונים', manualFreq: 4, buyCount: 6, avgFreq: 4, nextDate: daysFromToday(0), urgency: 'לקנות עכשיו' },
+          { rowIndex: 2, name: 'שמן זית', category: 'מזווה ויבשים', status: 'חסר עכשיו', note: 'כתית מעולה', manualFreq: 30, buyCount: 2, avgFreq: 30, nextDate: daysFromToday(-1), urgency: 'לקנות עכשיו' },
+          { rowIndex: 3, name: 'עגבניות שרי', category: 'ירקות ופירות', status: 'חסר עכשיו', note: 'סלסלה', manualFreq: 5, buyCount: 5, avgFreq: 5, nextDate: daysFromToday(0), urgency: 'לקנות עכשיו' },
+          { rowIndex: 4, name: 'ביצים L', category: 'מוצרי חלב וביצים', status: 'במלאי', note: 'תבנית 12', manualFreq: 7, buyCount: 4, avgFreq: 7, nextDate: daysFromToday(3), urgency: 'עומד להיגמר' },
+          { rowIndex: 5, name: 'גבינה צהובה', category: 'מוצרי חלב וביצים', status: 'במלאי', note: 'עמק 28%', manualFreq: 10, buyCount: 3, avgFreq: 10, nextDate: daysFromToday(6), urgency: 'במלאי' },
+          { rowIndex: 6, name: 'בננות', category: 'ירקות ופירות', status: 'במלאי', note: 'אשכול ירוק יחסית', manualFreq: 6, buyCount: 4, avgFreq: 6, nextDate: daysFromToday(2), urgency: 'מומלץ לקנות!' },
+          { rowIndex: 7, name: 'לחם כוסמין', category: 'לחם ומאפים', status: 'במלאי', note: 'פרוס', manualFreq: 5, buyCount: 5, avgFreq: 5, nextDate: daysFromToday(4), urgency: 'במלאי' },
+          { rowIndex: 8, name: 'פסטה פנה', category: 'מזווה ויבשים', status: 'במלאי', note: '2 חבילות', manualFreq: 21, buyCount: 2, avgFreq: 21, nextDate: daysFromToday(15), urgency: 'במלאי' },
+          { rowIndex: 9, name: 'סבון כלים', category: 'ניקיון ופארם', status: 'במלאי', note: 'פיירי', manualFreq: 30, buyCount: 1, avgFreq: 30, nextDate: daysFromToday(22), urgency: 'במלאי' }
+        ],
+        logs: [
+          { rowIndex: 8, date: daysFromToday(-2), name: 'חלב 3%', category: 'מוצרי חלב וביצים', note: '2 קרטונים' },
+          { rowIndex: 7, date: daysFromToday(-3), name: 'עגבניות שרי', category: 'ירקות ופירות', note: 'סלסלה' },
+          { rowIndex: 6, date: daysFromToday(-4), name: 'לחם כוסמין', category: 'לחם ומאפים', note: 'פרוס' },
+          { rowIndex: 5, date: daysFromToday(-5), name: 'ביצים L', category: 'מוצרי חלב וביצים', note: 'תבנית 12' },
+          { rowIndex: 4, date: daysFromToday(-6), name: 'בננות', category: 'ירקות ופירות', note: '' },
+          { rowIndex: 3, date: daysFromToday(-9), name: 'גבינה צהובה', category: 'מוצרי חלב וביצים', note: 'עמק 28%' },
+          { rowIndex: 2, date: daysFromToday(-12), name: 'פסטה פנה', category: 'מזווה ויבשים', note: '2 חבילות' },
+          { rowIndex: 1, date: daysFromToday(-14), name: 'סבון כלים', category: 'ניקיון ופארם', note: 'פיירי' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0 && Array.isArray(parsed.logs)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const seed = createSeedState();
+      saveState(seed);
+      return seed;
+    }
+
+    function saveState(s) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let currentTab = 'buy';
+    let selectedCat = 'הכל';
+    let searchTerm = '';
+    let editingRowIndex = null;
+    let toastTimer = null;
+
+    function showToast(msg, onUndo) {
+      const t = document.getElementById('toast');
+      if (toastTimer) clearTimeout(toastTimer);
+
+      if (onUndo) {
+        t.innerHTML = `<span>${escapeHtml(msg)}</span><button class="toast-undo" id="toastUndoBtn">ביטול</button>`;
+        t.style.display = 'flex';
+        document.getElementById('toastUndoBtn').onclick = () => {
+          t.style.display = 'none';
+          if (toastTimer) clearTimeout(toastTimer);
+          onUndo();
+        };
+        toastTimer = setTimeout(() => { t.style.display = 'none'; }, 6000);
+      } else {
+        t.textContent = msg;
+        t.style.display = 'flex';
+        toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+      }
+    }
+
+    function isUrgentItem(item) {
+      return item.status === 'חסר עכשיו' ||
+        ['לקנות עכשיו', 'מומלץ לקנות!', 'עומד להיגמר'].includes(item.urgency);
+    }
+
+    function badgeInfo(item) {
+      if (item.status === 'חסר עכשיו' || item.urgency === 'לקנות עכשיו') {
+        return { text: 'לקנות עכשיו', cls: 'b-urgent' };
+      }
+      if (item.urgency === 'מומלץ לקנות!' || item.urgency === 'עומד להיגמר') {
+        return { text: item.urgency, cls: 'b-soon' };
+      }
+      if (item.status === 'במלאי' && item.urgency && item.urgency !== 'אין עדיין היסטוריה') {
+        return { text: item.urgency, cls: 'b-ok' };
+      }
+      return { text: item.status === 'במלאי' ? 'במלאי' : (item.urgency || 'חדש'), cls: item.status === 'במלאי' ? 'b-ok' : 'b-neutral' };
+    }
+
+    function parseILDate(str) {
+      if (!str) return null;
+      const parts = String(str).split('/');
+      if (parts.length !== 3) return null;
+      return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+    }
+
+    function populateCategorySelect() {
+      const sel = document.getElementById('fCategory');
+      sel.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function updateStats() {
+      document.getElementById('statBuy').textContent = state.items.filter(isUrgentItem).length;
+      document.getElementById('statAll').textContent = state.items.filter(i => !isUrgentItem(i)).length;
+      document.getElementById('statLogs').textContent = state.logs.length;
+    }
+
+    function renderHabits() {
+      const root = document.getElementById('content');
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+      const recentLogs = state.logs.filter(l => {
+        const d = parseILDate(l.date);
+        return d && d >= thirtyDaysAgo;
+      }).length;
+
+      const trackedItems = state.items.filter(i => Number(i.buyCount || 0) > 0);
+
+      const catCounts = {};
+      if (state.logs.length) {
+        state.logs.forEach(l => {
+          const cat = l.category || 'אחר';
+          catCounts[cat] = (catCounts[cat] || 0) + 1;
+        });
+      }
+      const catEntries = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+      const totalCatLogs = catEntries.reduce((s, e) => s + e[1], 0);
+
+      const topItems = [...trackedItems]
+        .sort((a, b) => Number(b.buyCount) - Number(a.buyCount))
+        .slice(0, 5);
+
+      const upcoming = state.items
+        .filter(i => i.nextDate && i.status === 'במלאי')
+        .sort((a, b) => {
+          const da = parseILDate(a.nextDate) || new Date(9999, 0, 1);
+          const db = parseILDate(b.nextDate) || new Date(9999, 0, 1);
+          return da - db;
+        })
+        .slice(0, 5);
+
+      let html = `
+        <div class="group-title"><span>התמונה הכללית</span></div>
+        <div class="insight-grid">
+          <div class="insight-kpi">
+            <div class="val">${state.logs.length}</div>
+            <div class="lbl">קניות בהיסטוריה</div>
+          </div>
+          <div class="insight-kpi">
+            <div class="val">${recentLogs}</div>
+            <div class="lbl">ב-30 יום אחרונים</div>
+          </div>
+          <div class="insight-kpi">
+            <div class="val">${trackedItems.length}</div>
+            <div class="lbl">מוצרים במעקב</div>
+          </div>
+        </div>
+      `;
+
+      if (!state.logs.length && !trackedItems.length) {
+        html += `
+          <div class="insight-card">
+            <div class="empty" style="padding:26px 14px;">
+              <span class="emoji">📊</span>
+              ככל שתסמני פריטים כ<strong>"נקנה ✓"</strong>, Eve תציג כאן גרפים של התפלגות לפי קטגוריות, את המוצרים הכי נקנים בבית ותחזית למה שעומד להיגמר.
+            </div>
+          </div>
+        `;
+        root.innerHTML = html;
+        return;
+      }
+
+      if (catEntries.length) {
+        html += `<div class="insight-card"><h3><span>התפלגות קניות לפי קטגוריה</span><span style="font-size:12px;color:var(--muted);font-weight:500;">${totalCatLogs} פריטים</span></h3>`;
+        catEntries.forEach(([cat, count], idx) => {
+          const pct = Math.round((count / totalCatLogs) * 100);
+          const color = CHART_COLORS[idx % CHART_COLORS.length];
+          html += `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>${escapeHtml(cat)}</span>
+                <span>${count} (${pct}%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;background:${color};"></div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      if (topItems.length) {
+        html += `<div class="insight-card"><h3><span>המוצרים הכי נקנים בבית</span><span style="font-size:12px;color:var(--muted);font-weight:500;">Top ${topItems.length}</span></h3>`;
+        topItems.forEach((item, idx) => {
+          html += `
+            <div class="top-item">
+              <div style="display:flex;align-items:center;min-width:0;">
+                <span class="rank">${idx + 1}</span>
+                <div>
+                  <div style="font-size:14px;font-weight:600;">${escapeHtml(item.name)}</div>
+                  <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(item.category)}${item.avgFreq ? ` • כל ~${item.avgFreq} ימים` : ''}</div>
+                </div>
+              </div>
+              <span class="badge b-neutral">${item.buyCount} קניות</span>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      if (upcoming.length) {
+        html += `<div class="insight-card"><h3><span>תחזית קרובה (מה עומד להיגמר)</span></h3>`;
+        upcoming.forEach(item => {
+          html += `
+            <div class="top-item">
+              <div>
+                <div style="font-size:14px;font-weight:600;">${escapeHtml(item.name)}</div>
+                <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(item.category)}</div>
+              </div>
+              <span class="badge b-soon">${escapeHtml(item.nextDate)}</span>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      root.innerHTML = html;
+    }
+
+    function render() {
+      updateStats();
+      const root = document.getElementById('content');
+
+      if (currentTab === 'habits') {
+        renderHabits();
+        return;
+      }
+
+      if (currentTab === 'log') {
+        if (!state.logs.length) {
+          root.innerHTML = `<div class="empty"><span class="emoji">🕒</span>עדיין לא תועדו קניות בהיסטוריה.</div>`;
+          return;
+        }
+        root.innerHTML = `<div class="group-title"><span>קניות אחרונות</span></div>` +
+          state.logs.map(l => `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(l.name)}</div>
+                <div class="item-meta">
+                  <span class="badge b-neutral">${escapeHtml(l.category)}</span>
+                  ${l.note ? `<span>${escapeHtml(l.note)}</span>` : ''}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.date)}</div>
+                <button class="act-btn btn-del"
+                        title="ביטול רישום"
+                        onclick="doDeleteLog(${l.rowIndex}, '${escapeAttr(l.name)}')">🗑</button>
+              </div>
+            </div>
+          `).join('');
+        return;
+      }
+
+      let list = currentTab === 'buy'
+        ? state.items.filter(isUrgentItem)
+        : state.items.filter(i => !isUrgentItem(i));
+
+      if (searchTerm) {
+        const q = searchTerm.toLowerCase();
+        list = list.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+      }
+
+      let html = '';
+      if (currentTab === 'all') {
+        html += `<div class="search-wrap"><input class="search-input" placeholder="חיפוש פריט או קטגוריה..." value="${escapeHtml(searchTerm)}" oninput="searchTerm=this.value;render();"></div>`;
+        const cats = ['הכל', ...state.categories];
+        html += `<div class="chips">${cats.map(c => `<button class="chip ${selectedCat===c?'active':''}" onclick="selectedCat='${c}';render();">${c}</button>`).join('')}</div>`;
+        if (selectedCat !== 'הכל') {
+          list = list.filter(i => i.category === selectedCat);
+        }
+      }
+
+      if (!list.length) {
+        root.innerHTML = html + `<div class="empty"><span class="emoji">${currentTab==='buy'?'✨':'🧺'}</span>${currentTab==='buy'?'אין כרגע פריטים שצריך לקנות!':'אין כרגע פריטים במלאי.'}</div>`;
+        return;
+      }
+
+      const groups = {};
+      list.forEach(item => {
+        if (!groups[item.category]) groups[item.category] = [];
+        groups[item.category].push(item);
+      });
+
+      Object.keys(groups).forEach(cat => {
+        html += `<div class="group-title"><span>${escapeHtml(cat)}</span><span>${groups[cat].length}</span></div>`;
+        groups[cat].forEach(item => {
+          const b = badgeInfo(item);
+          const safeName = escapeAttr(item.name);
+          const safeCat = escapeAttr(item.category);
+          const safeNote = escapeAttr(item.note);
+          html += `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-meta">
+                  <span class="badge ${b.cls}">${escapeHtml(b.text)}</span>
+                  ${item.note ? `<span>• ${escapeHtml(item.note)}</span>` : ''}
+                  ${item.nextDate ? `<span>• מומלץ: ${escapeHtml(item.nextDate)}</span>` : ''}
+                </div>
+              </div>
+              <div class="item-actions">
+                ${isUrgentItem(item)
+                  ? `<button class="act-btn btn-buy" onclick="doBuy(${item.rowIndex},'${safeName}','${safeCat}','${safeNote}')">נקנה ✓</button>`
+                  : `<button class="act-btn btn-need" onclick="doNeed(${item.rowIndex})">חסר</button>`
+                }
+                <button class="act-btn btn-del" onclick="openEditModal(${item.rowIndex})" title="עריכה">✏️</button>
+                <button class="act-btn btn-del" onclick="doDelete(${item.rowIndex},'${safeName}')" title="מחק">🗑</button>
+              </div>
+            </div>`;
+        });
+      });
+
+      root.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function escapeAttr(s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      render();
+    }
+
+    function openModal() {
+      editingRowIndex = null;
+      document.getElementById('modalTitle').textContent = 'הוספת פריט חדש';
+      document.getElementById('fName').value = '';
+      document.getElementById('fNote').value = '';
+      document.getElementById('fFreq').value = '';
+      document.getElementById('fStatus').value = currentTab === 'buy' ? 'חסר עכשיו' : 'במלאי';
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function openEditModal(rowIndex) {
+      const item = state.items.find(i => i.rowIndex === rowIndex);
+      if (!item) return;
+      editingRowIndex = rowIndex;
+      document.getElementById('modalTitle').textContent = 'עריכת פריט';
+      document.getElementById('fName').value = item.name;
+      document.getElementById('fCategory').value = item.category;
+      document.getElementById('fStatus').value = item.status;
+      document.getElementById('fNote').value = item.note || '';
+      document.getElementById('fFreq').value = item.manualFreq || '';
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function saveNewItem() {
+      const name = document.getElementById('fName').value.trim();
+      if (!name) { showToast('נא להקליד שם פריט'); return; }
+      const category = document.getElementById('fCategory').value;
+      const status = document.getElementById('fStatus').value;
+      const note = document.getElementById('fNote').value.trim();
+      const freqVal = document.getElementById('fFreq').value;
+      const manualFreq = freqVal ? Number(freqVal) : '';
+
+      if (editingRowIndex !== null) {
+        const item = state.items.find(i => i.rowIndex === editingRowIndex);
+        if (item) {
+          item.name = name;
+          item.category = category;
+          item.status = status;
+          item.note = note;
+          item.manualFreq = manualFreq;
+          item.urgency = status === 'חסר עכשיו' ? 'לקנות עכשיו' : 'במלאי';
+        }
+        saveState(state);
+        closeModal();
+        render();
+        showToast('הפריט עודכן בהצלחה!');
+      } else {
+        state.items.unshift({
+          rowIndex: state.nextItemId++,
+          name,
+          category,
+          status,
+          note,
+          manualFreq,
+          buyCount: 0,
+          avgFreq: manualFreq || '',
+          nextDate: '',
+          urgency: status === 'חסר עכשיו' ? 'לקנות עכשיו' : 'במלאי'
+        });
+        saveState(state);
+        closeModal();
+        render();
+        showToast('הפריט נוסף ל-Eve!');
+      }
+    }
+
+    function doBuy(rowIndex, name, category, note) {
+      const item = state.items.find(i => i.rowIndex === rowIndex);
+      if (!item) return;
+
+      const prevState = {
+        status: item.status,
+        urgency: item.urgency,
+        buyCount: item.buyCount,
+        nextDate: item.nextDate
+      };
+
+      const logId = state.nextLogId++;
+      item.status = 'במלאי';
+      item.urgency = 'במלאי';
+      item.buyCount = Number(item.buyCount || 0) + 1;
+      const freq = Number(item.manualFreq || item.avgFreq || 7);
+      item.nextDate = daysFromToday(freq);
+
+      state.logs.unshift({
+        rowIndex: logId,
+        date: formatDate(new Date()),
+        name,
+        category,
+        note: note || ''
+      });
+
+      saveState(state);
+      render();
+
+      showToast('סומן כנקנה ונרשם בהיסטוריה', () => {
+        item.status = prevState.status;
+        item.urgency = prevState.urgency;
+        item.buyCount = prevState.buyCount;
+        item.nextDate = prevState.nextDate;
+        state.logs = state.logs.filter(l => l.rowIndex !== logId);
+        saveState(state);
+        render();
+        showToast('הקנייה בוטלה והפריט חזר לרשימה');
+      });
+    }
+
+    function doNeed(rowIndex) {
+      const item = state.items.find(i => i.rowIndex === rowIndex);
+      if (!item) return;
+      item.status = 'חסר עכשיו';
+      item.urgency = 'לקנות עכשיו';
+      saveState(state);
+      render();
+      showToast('הועבר לרשימת הקניות');
+    }
+
+    function doDelete(rowIndex, name) {
+      if (!confirm('למחוק את "' + name + '"?')) return;
+      state.items = state.items.filter(i => i.rowIndex !== rowIndex);
+      saveState(state);
+      render();
+      showToast('הפריט הוסר');
+    }
+
+    function doDeleteLog(logRowIndex, name) {
+      if (!confirm(`לבטל את הרישום של "${name}" מההיסטוריה?`)) return;
+      const restore = confirm(`להחזיר את "${name}" גם לרשימת "לקנות עכשיו"?`);
+
+      state.logs = state.logs.filter(l => l.rowIndex !== logRowIndex);
+      const item = state.items.find(i => i.name.trim() === name.trim());
+      if (item) {
+        item.buyCount = Math.max(0, Number(item.buyCount || 0) - 1);
+        if (restore) {
+          item.status = 'חסר עכשיו';
+          item.urgency = 'לקנות עכשיו';
+        }
+      }
+      saveState(state);
+      render();
+      showToast(restore ? 'הרישום בוטל והפריט הוחזר לרשימה' : 'הרישום הוסר מההיסטוריה');
+    }
+
+    function resetDemo() {
+      if (!confirm('לאפס את נתוני הדמו למצב ההתחלתי?')) return;
+      state = createSeedState();
+      saveState(state);
+      render();
+      showToast('נתוני הדמו אופסו');
+    }
+
+    function copyWhatsApp() {
+      const urgent = state.items.filter(isUrgentItem);
+      if (!urgent.length) { showToast('אין פריטים ברשימת הקניות'); return; }
+      const text = '🛒 רשימת קניות – Eve:\n' + urgent.map(i => `• ${i.name}${i.note ? ' ('+i.note+')' : ''}`).join('\n');
+      navigator.clipboard.writeText(text)
+        .then(() => showToast('הרשימה הועתקה לוואטסאפ!'))
+        .catch(() => showToast('לא ניתן להעתיק אוטומטית'));
+    }
+
+    populateCategorySelect();
+    render();
+  </script>
+</body>
+</html>
